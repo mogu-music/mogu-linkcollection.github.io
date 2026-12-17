@@ -99,10 +99,54 @@ font-family:"Courier New",monospace}
 .new-release.date{font-size:.75rem;letter-spacing:.3em;color:var(--muted)}
 .new-release.nr-title{font-size:1.5rem;margin:.4rem 0}
 footer{padding:2rem 6vw;text-align:center;color:var(--muted);font-size:.78rem;letter-spacing:.2em;background:var(--night)}
+
+/* スクロール連動演出（--enter: 場面が入ってくる進捗0-1 / --exit: 出ていく進捗0-1 / --p: 通過進捗） */
+.scene{--enter:0;--exit:0;--p:0}
+.stars{transform:translateY(calc(var(--p) * -70px));will-change:transform}
+#contact .stars{transform:translateY(calc(var(--p) * -40px))}
+.sky-svg{transform:translateY(calc(var(--p) * -110px)) scale(calc(1 + var(--exit) * .35));opacity:calc(.9 - var(--exit) * .55);will-change:transform,opacity}
+.sky-svg polyline{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--enter) * 100)}
+.sky-svg circle{opacity:var(--enter)}
+#cosmos .inner{transform:translateY(calc(var(--exit) * -60px));opacity:calc(1 - var(--exit) * .85)}
+.scroll-hint{opacity:calc(1 - var(--exit) * 2)}
+.window-grid{transform:scale(calc(1.9 - var(--enter) * .9));opacity:calc(1 - var(--enter) * .82);will-change:transform,opacity}
+.room-glow{opacity:calc(.25 + var(--enter) * .75)}
+.room-item{opacity:0;will-change:transform,opacity}
+.room-item:nth-child(1){opacity:clamp(0,calc((var(--enter) - .18) * 3.2),1);transform:translateY(calc((1 - clamp(0,calc((var(--enter) - .18) * 3.2),1)) * 56px))}
+.room-item:nth-child(2){opacity:clamp(0,calc((var(--enter) - .34) * 3.2),1);transform:translateY(calc((1 - clamp(0,calc((var(--enter) - .34) * 3.2),1)) * 56px))}
+.room-item:nth-child(3){opacity:clamp(0,calc((var(--enter) - .5) * 3.2),1);transform:translateY(calc((1 - clamp(0,calc((var(--enter) - .5) * 3.2),1)) * 56px))}
+#edm{background:radial-gradient(90% 70% at 50% 100%,#3b0f3a 0%,#160a2e 55%,#07040f 100%)}
+#edm::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+background:radial-gradient(70% 55% at 22% 88%,rgba(255,62,165,.5),transparent 70%),radial-gradient(70% 55% at 80% 82%,rgba(37,230,255,.45),transparent 70%);
+opacity:var(--enter)}
+#edm h2{text-shadow:0 0 calc(4px + var(--enter) * 10px) var(--neon),0 0 calc(10px + var(--enter) * 34px) var(--neon),0 0 calc(24px + var(--enter) * 70px) rgba(255,62,165,.65)}
+.neon-line{transform:scaleX(calc(.15 + var(--enter) * .85));transform-origin:left center;opacity:calc(.35 + var(--enter) * .65)}
+.stage-item{will-change:transform,opacity}
+.stage-item:nth-child(1){opacity:clamp(0,calc((var(--enter) - .15) * 3),1);transform:translateX(calc((1 - clamp(0,calc((var(--enter) - .15) * 3),1)) * -64px))}
+.stage-item:nth-child(2){opacity:clamp(0,calc((var(--enter) - .32) * 3),1);transform:translateX(calc((1 - clamp(0,calc((var(--enter) - .32) * 3),1)) * 64px))}
+.eq{transform:scaleY(calc(.25 + var(--enter) * .75));transform-origin:bottom;opacity:calc(.3 + var(--enter) * .7)}
+.controller{transform:translateY(calc((1 - var(--enter)) * 88%)) rotate(calc((1 - var(--enter)) * -4deg));transition:none;will-change:transform}
+.lcd{filter:brightness(calc(.45 + var(--enter) * .55)) saturate(calc(.4 + var(--enter) * .6));transform:translateY(calc((1 - var(--enter)) * 34px));will-change:transform,filter}
+.lcd li{opacity:0}
+.lcd li:nth-child(1){opacity:clamp(0,calc((var(--enter) - .3) * 4),1)}
+.lcd li:nth-child(2){opacity:clamp(0,calc((var(--enter) - .45) * 4),1)}
+.lcd li:nth-child(3){opacity:clamp(0,calc((var(--enter) - .6) * 4),1)}
+.piano-glow{opacity:var(--enter)}
+.grand{opacity:clamp(0,calc(var(--enter) * 1.6),1);transform:translateY(calc((1 - var(--enter)) * 70px)) scale(calc(.96 + var(--enter) * .04));will-change:transform,opacity}
+#contact .inner{transform:translateY(calc((1 - var(--enter)) * 44px))}
+.progress-dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:12px}
+.progress-dots button{width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.65);background:transparent;padding:0;cursor:pointer;transition:all .3s}
+.progress-dots button.active{background:#fff;transform:scale(1.45)}
+@media (max-width:640px){.progress-dots{right:8px;gap:10px}}
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}
 .reveal{opacity:1;transform:none}
 .controller{transform:none}
+.scene{--enter:1;--exit:0;--p:.5}
+.stars,.sky-svg,#cosmos .inner,.window-grid,.room-item,.stage-item,.eq,.lcd,.grand,#contact .inner{transform:none!important;opacity:1!important;filter:none!important}
+.lcd li,.sky-svg circle{opacity:1!important}
+.sky-svg polyline{stroke-dashoffset:0!important}
+.progress-dots{display:none}
 html{scroll-behavior:auto}
 }
 </style>
@@ -113,7 +157,7 @@ html{scroll-behavior:auto}
 <section class="scene" id="cosmos">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <svg class="sky-svg" viewBox="0 0 300 220" aria-hidden="true">
-<polyline points="30,180 80,120 120,140 160,70 215,55 260,95" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+<polyline pathLength="100" points="30,180 80,120 120,140 160,70 215,55 260,95" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
 <g fill="#fff">
 <circle cx="30" cy="180" r="4"/><circle cx="80" cy="120" r="5"/><circle cx="120" cy="140" r="3.5"/>
 <circle cx="160" cy="70" r="5.5"/><circle cx="215" cy="55" r="4"/><circle cx="260" cy="95" r="4.5"/>
@@ -319,6 +363,14 @@ html{scroll-behavior:auto}
 
 <footer>m o g u — prototype（試作ページです）</footer>
 
+<nav class="progress-dots" aria-label="場面インジケーター">
+<button type="button" data-target="cosmos" aria-label="星空へ"></button>
+<button type="button" data-target="jazz" aria-label="ジャズの部屋へ"></button>
+<button type="button" data-target="edm" aria-label="ネオンのステージへ"></button>
+<button type="button" data-target="game" aria-label="ゲームの画面へ"></button>
+<button type="button" data-target="piano" aria-label="グランドピアノへ"></button>
+<button type="button" data-target="contact" aria-label="Contactへ"></button>
+</nav>
 <script>
 // 星を散らす（仮背景）
 function scatterStars(el,count){
@@ -363,8 +415,52 @@ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);}
 });
 },{threshold:0.25});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-var controller=document.getElementById('controller');
-if(controller) io.observe(controller);
+// スクロール連動エンジン: 各場面の進捗をCSS変数に渡す
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var scenes=Array.prototype.slice.call(document.querySelectorAll('.scene'));
+var dots=Array.prototype.slice.call(document.querySelectorAll('.progress-dots button'));
+dots.forEach(function(d){
+d.addEventListener('click',function(){
+var t=document.getElementById(d.getAttribute('data-target'));
+if(t) t.scrollIntoView({behavior:reduced?'auto':'smooth'});
+});
+});
+function clamp01(v){return v<0?0:(v>1?1:v);}
+var ticking=false;
+function updateScroll(){
+ticking=false;
+var vh=window.innerHeight||1;
+var center=vh/2, active=0, best=1e9;
+scenes.forEach(function(sc,i){
+var r=sc.getBoundingClientRect();
+// enter: 場面の上端が画面下端→上端へ来るまで 0→1
+var enter=clamp01((vh-r.top)/vh);
+// exit: 場面の上端が画面上端を過ぎてから 0→1
+var exit=clamp01(-r.top/vh);
+// p: 場面が画面を通過する全体の進捗
+var p=clamp01((vh-r.top)/(vh+r.height));
+sc.style.setProperty('--enter',enter.toFixed(3));
+sc.style.setProperty('--exit',exit.toFixed(3));
+sc.style.setProperty('--p',p.toFixed(3));
+var dist=Math.abs((r.top+r.height/2)-center);
+if(dist<best){best=dist;active=i;}
+});
+dots.forEach(function(d,i){d.classList.toggle('active',i===active);});
+}
+function requestUpdate(){
+if(!ticking){ticking=true;requestAnimationFrame(updateScroll);}
+}
+if(reduced){
+scenes.forEach(function(sc){
+sc.style.setProperty('--enter','1');
+sc.style.setProperty('--exit','0');
+sc.style.setProperty('--p','0.5');
+});
+}else{
+window.addEventListener('scroll',requestUpdate,{passive:true});
+window.addEventListener('resize',requestUpdate);
+updateScroll();
+}
 
 // Contact（現行 index.html と同じく、アドレスを分割して保持）
 function sendEmail(){
